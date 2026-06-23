@@ -10,7 +10,7 @@
 #import <Cordova/CDVPlugin.h>
 
 
-@interface CDVPinDialog : CDVPlugin <UIAlertViewDelegate>{}
+@interface CDVPinDialog : CDVPlugin {}
 @property (nonatomic, copy) NSString* callbackId;
     
 - (void)prompt:(CDVInvokedUrlCommand*)command;
