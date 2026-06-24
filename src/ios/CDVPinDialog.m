@@ -23,13 +23,14 @@
             tf.secureTextEntry = YES;
             tf.keyboardType    = UIKeyboardTypeNumberPad;
         }];
+        __weak UIAlertController* weakAlert = alert;  // avoid action-handler retain cycle
         for (NSUInteger n = 0; n < buttons.count; n++) {
             NSInteger oneBased = (NSInteger)n + 1;
             UIAlertActionStyle style = (n == buttons.count - 1)
                 ? UIAlertActionStyleCancel : UIAlertActionStyleDefault;
             [alert addAction:[UIAlertAction actionWithTitle:buttons[n]
                 style:style handler:^(UIAlertAction* a) {
-                    NSString* value0 = alert.textFields.firstObject.text;
+                    NSString* value0 = weakAlert.textFields.firstObject.text;
                     NSDictionary* info = @{ @"buttonIndex": @(oneBased),
                                             @"input1": (value0 ?: [NSNull null]) };
                     CDVPluginResult* r = [CDVPluginResult
