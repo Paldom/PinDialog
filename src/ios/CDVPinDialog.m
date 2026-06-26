@@ -15,47 +15,34 @@
     NSString* message = [command argumentAtIndex:0];
     NSString* title = [command argumentAtIndex:1];
     NSArray* buttons = [command argumentAtIndex:2];
-    
-    UIAlertView* alertView = [[UIAlertView alloc]
-                               initWithTitle:title
-                               message:message
-                               delegate:self
-                               cancelButtonTitle:nil
-                               otherButtonTitles:nil];
-    
-    //alertView.callbackId = callbackId;
-    
-    int count = [buttons count];
-    
-    for (int n = 0; n < count; n++) {
-        [alertView addButtonWithTitle:[buttons objectAtIndex:n]];
-    }
-    
-    alertView.alertViewStyle = UIAlertViewStyleSecureTextInput;
-    UITextField* textField = [alertView textFieldAtIndex:0];
-    
-    [alertView show];
 
-    [textField resignFirstResponder];
-    [textField setKeyboardType:UIKeyboardTypeNumberPad];
-    [textField becomeFirstResponder];
-    
+    dispatch_async(dispatch_get_main_queue(), ^{
+        UIAlertController* alert = [UIAlertController alertControllerWithTitle:title
+            message:message preferredStyle:UIAlertControllerStyleAlert];
+        [alert addTextFieldWithConfigurationHandler:^(UITextField* tf) {
+            tf.secureTextEntry = YES;
+            tf.keyboardType    = UIKeyboardTypeNumberPad;
+        }];
+        __weak UIAlertController* weakAlert = alert;  // avoid action-handler retain cycle
+        for (NSUInteger n = 0; n < buttons.count; n++) {
+            NSInteger oneBased = (NSInteger)n + 1;
+            UIAlertActionStyle style = (n == buttons.count - 1)
+                ? UIAlertActionStyleCancel : UIAlertActionStyleDefault;
+            [alert addAction:[UIAlertAction actionWithTitle:buttons[n]
+                style:style handler:^(UIAlertAction* a) {
+                    NSString* value0 = weakAlert.textFields.firstObject.text;
+                    NSDictionary* info = @{ @"buttonIndex": @(oneBased),
+                                            @"input1": (value0 ?: [NSNull null]) };
+                    CDVPluginResult* r = [CDVPluginResult
+                        resultWithStatus:CDVCommandStatus_OK messageAsDictionary:info];
+                    [self.commandDelegate sendPluginResult:r callbackId:self.callbackId];
+                }]];
+        }
+        UIViewController* top = self.viewController;
+        while (top.presentedViewController) top = top.presentedViewController;
+        [top presentViewController:alert animated:YES completion:nil];
+    });
 }
-    
-    
-- (void)alertView:(UIAlertView*)alertView clickedButtonAtIndex:(NSInteger)buttonIndex
-{
-    CDVPluginResult* result;
 
-    NSString* value0 = [[alertView textFieldAtIndex:0] text];
-    NSDictionary* info = @{
-                           @"buttonIndex":@(buttonIndex + 1),
-                           @"input1":(value0 ? value0 : [NSNull null])
-                           };
-    result = [CDVPluginResult resultWithStatus:CDVCommandStatus_OK messageAsDictionary:info];
-
-    [self.commandDelegate sendPluginResult:result callbackId:self.callbackId];
-}
-    
 
 @end
