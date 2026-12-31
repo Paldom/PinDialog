@@ -75,8 +75,7 @@ public class PinDialog extends CordovaPlugin {
             answer.put("buttonIndex", buttonIndex);
             answer.put("input1", input.getText().toString());
         } catch (JSONException e) {
-            callbackContext.error(e.getMessage());
-            return;
+            throw new IllegalStateException(e); // put() only fails for a null key or a NaN
         }
         callbackContext.success(answer);
     }

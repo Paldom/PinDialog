@@ -16,8 +16,8 @@ Call it after `deviceready`:
 window.plugins.pinDialog.prompt('Enter your PIN', onAnswer, 'Unlock', ['OK', 'Cancel']);
 
 function onAnswer(result) {
-    if (result.buttonIndex !== 1) return; // Cancel, or the Back button on Android
-    if (!isCorrect(result.input1)) {
+    if (result.buttonIndex !== 1) return; // Cancel, or closed without a button on Android
+    if (!isCorrect(result.input1)) { // your own check
         window.plugins.pinDialog.prompt('Wrong PIN, try again', onAnswer, 'Unlock', ['OK', 'Cancel']);
     }
 }
@@ -37,7 +37,7 @@ function onAnswer(result) {
 | Property | Description |
 | --- | --- |
 | `buttonIndex` | Number of the button, starting at 1. `0` if the user closed the dialog without a button, which is possible on Android only. |
-| `input1` | The digits as text, or `''`. |
+| `input1` | The entered text, or `''`. On iOS it can contain other characters than digits, for example when the user pastes. |
 
 `input1` holds the PIN in clear text, also when the user cancels. Do not log it or show it.
 
@@ -51,4 +51,4 @@ Thanks to [avargaskun](https://github.com/avargaskun), who fixed all three in [p
 
 ## License
 
-MIT. The plugin was forked from Apache [cordova-plugin-dialogs](https://github.com/apache/cordova-plugin-dialogs), see [NOTICE](NOTICE).
+MIT. The plugin was forked from Apache [cordova-plugin-dialogs](https://github.com/apache/cordova-plugin-dialogs), whose code is under the Apache License 2.0. See [NOTICE](NOTICE).

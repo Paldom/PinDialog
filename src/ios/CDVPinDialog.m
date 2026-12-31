@@ -27,7 +27,7 @@
     }];
 
     UIViewController* presenter = self.viewController;
-    while (presenter.presentedViewController) {
+    while (presenter.presentedViewController && !presenter.presentedViewController.isBeingDismissed) {
         presenter = presenter.presentedViewController;
     }
     [presenter presentViewController:alert animated:YES completion:nil];
