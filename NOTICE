@@ -1,0 +1,13 @@
+cordova-plugin-pin-dialog
+Copyright Domonkos Pal, MIT License, see LICENSE.
+
+This plugin was forked from Apache cordova-plugin-dialogs
+(https://github.com/apache/cordova-plugin-dialogs) and changed since.
+The original code is under the Apache License 2.0, see LICENSE-APACHE.
+Its notice:
+
+    Apache Cordova
+    Copyright 2012 The Apache Software Foundation
+
+    This product includes software developed at
+    The Apache Software Foundation (http://www.apache.org/).

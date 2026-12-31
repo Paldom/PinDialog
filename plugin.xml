@@ -2,12 +2,12 @@
 
 <plugin xmlns="http://cordova.apache.org/ns/plugins/1.0"
            id="cordova-plugin-pin-dialog"
-      version="0.1.3">
+      version="0.1.4">
 
     <name>PinDialog</name>
     
 	<description>
-			PhoneGap numeric password dialog plugin for Android and iOS. Forked from https://github.com/apache/cordova-plugin-dialogs.git
+			Cordova numeric password dialog plugin for Android and iOS. Forked from https://github.com/apache/cordova-plugin-dialogs.git
 	</description>
 	<license>MIT</license>
 	<keywords>phonegap,android,ios,numeric,password,pin,dialog</keywords>
