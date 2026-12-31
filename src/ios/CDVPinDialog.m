@@ -1,61 +1,36 @@
-//
-//  CDVPinDialog.m
-//  HelloWorld
-//
-//
-//
-
 #import "CDVPinDialog.h"
 
 @implementation CDVPinDialog
-    
+
 - (void)prompt:(CDVInvokedUrlCommand*)command
 {
-    self.callbackId = command.callbackId;
-    NSString* message = [command argumentAtIndex:0];
-    NSString* title = [command argumentAtIndex:1];
-    NSArray* buttons = [command argumentAtIndex:2];
-    
-    UIAlertView* alertView = [[UIAlertView alloc]
-                               initWithTitle:title
-                               message:message
-                               delegate:self
-                               cancelButtonTitle:nil
-                               otherButtonTitles:nil];
-    
-    //alertView.callbackId = callbackId;
-    
-    int count = [buttons count];
-    
-    for (int n = 0; n < count; n++) {
-        [alertView addButtonWithTitle:[buttons objectAtIndex:n]];
+    UIAlertController* alert = [UIAlertController alertControllerWithTitle:[command argumentAtIndex:1]
+                                                                   message:[command argumentAtIndex:0]
+                                                            preferredStyle:UIAlertControllerStyleAlert];
+
+    [alert addTextFieldWithConfigurationHandler:^(UITextField* textField) {
+        textField.secureTextEntry = YES;
+        textField.keyboardType = UIKeyboardTypeNumberPad;
+    }];
+
+    // Weak, because the alert owns its buttons.
+    __weak UIAlertController* weakAlert = alert;
+    [[command argumentAtIndex:2] enumerateObjectsUsingBlock:^(NSString* label, NSUInteger index, BOOL* stop) {
+        [alert addAction:[UIAlertAction actionWithTitle:label style:UIAlertActionStyleDefault handler:^(UIAlertAction* action) {
+            NSDictionary* answer = @{
+                @"buttonIndex": @(index + 1),
+                @"input1": weakAlert.textFields.firstObject.text ?: @""
+            };
+            CDVPluginResult* result = [CDVPluginResult resultWithStatus:CDVCommandStatus_OK messageAsDictionary:answer];
+            [self.commandDelegate sendPluginResult:result callbackId:command.callbackId];
+        }]];
+    }];
+
+    UIViewController* presenter = self.viewController;
+    while (presenter.presentedViewController) {
+        presenter = presenter.presentedViewController;
     }
-    
-    alertView.alertViewStyle = UIAlertViewStyleSecureTextInput;
-    UITextField* textField = [alertView textFieldAtIndex:0];
-    
-    [alertView show];
-
-    [textField resignFirstResponder];
-    [textField setKeyboardType:UIKeyboardTypeNumberPad];
-    [textField becomeFirstResponder];
-    
+    [presenter presentViewController:alert animated:YES completion:nil];
 }
-    
-    
-- (void)alertView:(UIAlertView*)alertView didDismissWithButtonIndex:(NSInteger)buttonIndex
-{
-    CDVPluginResult* result;
-
-    NSString* value0 = [[alertView textFieldAtIndex:0] text];
-    NSDictionary* info = @{
-                           @"buttonIndex":@(buttonIndex + 1),
-                           @"input1":(value0 ? value0 : [NSNull null])
-                           };
-    result = [CDVPluginResult resultWithStatus:CDVCommandStatus_OK messageAsDictionary:info];
-
-    [self.commandDelegate sendPluginResult:result callbackId:self.callbackId];
-}
-    
 
 @end
