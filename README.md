@@ -1,49 +1,54 @@
-PinDialog
-=========
+# PinDialog
 
-PhoneGap numeric password dialog plugin for Android and iOS. Forked from https://github.com/apache/cordova-plugin-dialogs.git
+Cordova plugin that asks for a number in a native dialog and hides the digits. For Android and iOS.
 
-## Installation
+```sh
+cordova plugin add cordova-plugin-pin-dialog
+```
 
-Latest stable release: ```phonegap local cordova-plugin-pin-dialog```  
-or ```cordova plugin add cordova-plugin-pin-dialog```
+Tested with cordova-android 15.1 and cordova-ios 8.2.
 
-Current state from git: ```phonegap local plugin add https://github.com/Paldom/PinDialog.git```  
-or ```cordova plugin add https://github.com/Paldom/PinDialog.git```
+## Usage
 
-## Installation - PhoneGap Build 
+Call it after `deviceready`:
 
-Add following to config.xml: ```<gap:plugin name="cordova-plugin-pindialog" source="npm" />```
+```js
+window.plugins.pinDialog.prompt('Enter your PIN', onAnswer, 'Unlock', ['OK', 'Cancel']);
 
-For older versions, use the following:  ```<gap:plugin name="hu.dpal.phonegap.plugins.pindialog" version="0.1.3" />```
-or ```<gap:plugin name="hu.dpal.phonegap.plugins.pindialog" source="plugins.cordova.io" />```
+function onAnswer(result) {
+    if (result.buttonIndex !== 1) return; // Cancel, or the Back button on Android
+    if (!isCorrect(result.input1)) {
+        window.plugins.pinDialog.prompt('Wrong PIN, try again', onAnswer, 'Unlock', ['OK', 'Cancel']);
+    }
+}
+```
 
-## Supported Platforms
+### `prompt(message, callback, title, buttonLabels)`
 
-- Android
-- iOS
+| Parameter | Description |
+| --- | --- |
+| `message` | Text in the dialog. An empty value shows "Message". |
+| `callback` | Called with the result when the dialog closes. |
+| `title` | Title of the dialog. An empty value shows "Title". |
+| `buttonLabels` | Array of labels, `['OK', 'Cancel']` by default. Android shows three at most. |
 
-## Usage:
+### Result
 
-    // Show pin dialog
-    window.plugins.pinDialog.prompt("message", callback, "title", ["OK","Cancel"]);
+| Property | Description |
+| --- | --- |
+| `buttonIndex` | Number of the button, starting at 1. `0` if the user closed the dialog without a button, which is possible on Android only. |
+| `input1` | The digits as text, or `''`. |
 
-Callback:
+`input1` holds the PIN in clear text, also when the user cancels. Do not log it or show it.
 
-    function callback(results)
-    {
-        if(results.buttonIndex == 1)
-        {
-            // OK clicked, show input value
-            alert(results.input1);
-        }
-        if(results.buttonIndex == 2)
-        {
-            // Cancel clicked
-            alert("Cancel");
-        }
-    };
+## Changes in 0.1.4
+
+- iOS: `prompt` no longer crashes apps on cordova-ios 8.
+- iOS: the callback runs after the dialog has closed, so it can open the next one.
+- Android: the keyboard opens with the dialog.
+
+Thanks to [avargaskun](https://github.com/avargaskun), who fixed all three in [pull request 8](https://github.com/Paldom/PinDialog/pull/8).
 
 ## License
 
-MIT License
+MIT. The plugin was forked from Apache [cordova-plugin-dialogs](https://github.com/apache/cordova-plugin-dialogs), see [NOTICE](NOTICE).
